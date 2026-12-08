@@ -1,0 +1,618 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+
+  <!-- PWA / iOS -->
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-status-bar-style" content="default">
+  <meta name="apple-mobile-web-app-title" content="Dompetku">
+  <meta name="mobile-web-app-capable" content="yes">
+
+  <!-- Theme color (Orivo Light Mode) -->
+  <meta name="theme-color" content="#F7F8FA">
+
+  <meta name="description" content="Tahu berapa yang aman kamu pakai hari ini">
+  <title>Dompetku</title>
+
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+  <link rel="manifest" href="manifest.json">
+  <link rel="apple-touch-icon" href="assets/icons/icon-192.png">
+  <link rel="stylesheet" href="assets/css/style.css">
+</head>
+<body>
+<div id="dompetku">
+
+  <!-- ==================================================
+       SETUP SCREEN
+       Shown only on first use to connect Google Sheets
+  ================================================== -->
+  <div id="screen-setup" class="hidden">
+    <div class="setup-wrap">
+      <h1 class="setup-title">Dompetku</h1>
+      <p class="setup-subtitle">Tahu berapa yang aman kamu pakai hari ini.<br>Data tersimpan di Google Sheets milikmu — gratis, privat, milikmu sepenuhnya.</p>
+
+      <!-- Step instructions (page 1) -->
+      <div id="setup-step-instructions" class="setup-steps">
+        <div class="setup-step">
+          <div class="step-num">1</div>
+          <div class="step-text">Buka <strong>Google Sheets</strong> dan buat spreadsheet baru. Beri nama <strong>Dompetku</strong>.</div>
+        </div>
+        <div class="setup-step">
+          <div class="step-num">2</div>
+          <div class="step-text">Klik menu <strong>Extensions → Apps Script</strong>. Copy-paste semua isi file <code>gas/Code.gs</code> ke editor, lalu simpan.</div>
+        </div>
+        <div class="setup-step">
+          <div class="step-num">3</div>
+          <div class="step-text">Klik <strong>Deploy → New deployment</strong>. Pilih type: <strong>Web app</strong>, Execute as: <strong>Me</strong>, Who has access: <strong>Anyone</strong>. Klik Deploy, lalu copy URL-nya.</div>
+        </div>
+      </div>
+      <button class="btn btn-primary btn-block" id="btn-setup-next" style="max-width:320px">
+        Lanjut, Masukkan URL →
+      </button>
+      <button class="btn btn-block" id="btn-demo-mode" style="max-width:320px;margin-top:8px;border-color:var(--border);">
+        Coba Demo (Tanpa Sheets Dulu)
+      </button>
+
+      <!-- Setup form (page 2) -->
+      <div id="setup-form" class="hidden" style="width:100%;max-width:360px">
+        <div class="form-group">
+          <label class="form-label" for="setup-url">URL Google Apps Script</label>
+          <input type="url" id="setup-url" class="form-input"
+            placeholder="https://script.google.com/macros/s/…/exec"
+            autocomplete="off" autocorrect="off" spellcheck="false">
+        </div>
+        <div class="form-group">
+          <label class="form-label" for="setup-token">Token Keamanan <span style="font-weight:400;text-transform:none;letter-spacing:0">(opsional)</span></label>
+          <input type="text" id="setup-token" class="form-input" placeholder="Kata sandi unikmu">
+          <div class="text-sm text-muted mt-1">Kosongkan jika tidak ingin menggunakan token.</div>
+        </div>
+        <div class="form-group">
+          <label class="form-label" for="setup-nama">Namamu</label>
+          <input type="text" id="setup-nama" class="form-input" placeholder="Budi" autocomplete="name">
+        </div>
+        <div class="form-group">
+          <label class="form-label" for="setup-gaji">Tanggal Gajian (tiap bulan)</label>
+          <input type="number" id="setup-gaji" class="form-input" min="1" max="31" value="25" inputmode="numeric">
+        </div>
+        <button class="btn btn-primary btn-block" id="btn-setup-save">Mulai Dompetku →</button>
+        <button class="btn btn-block mt-2" id="btn-setup-back" style="border-color:var(--border)">← Kembali</button>
+      </div>
+    </div>
+  </div><!-- /screen-setup -->
+
+
+  <!-- ==================================================
+       MAIN APP
+  ================================================== -->
+  <div id="app" class="hidden" style="display:flex;flex-direction:column;flex:1;overflow:hidden;">
+
+    <!-- Offline banner -->
+    <div id="offline-banner" class="offline-banner hidden">
+      Mode offline — data akan disinkron saat online
+    </div>
+
+    <!-- Hidden file input for image capture and gallery -->
+    <input type="file" id="receipt-file-input" accept="image/*" style="display:none;">
+
+    <!-- ============================================
+         BERANDA
+    ============================================ -->
+    <div id="screen-beranda" class="screen">
+      <div class="header">
+        <div>
+          <div class="header-eyebrow" id="greeting-name">Halo!</div>
+          <div class="header-title" id="current-month-label">November 2026</div>
+        </div>
+        <div style="display:flex;align-items:center;gap:6px;">
+          <button class="btn btn-sm" id="btn-theme-toggle" title="Ganti Mode Siang/Malam" aria-label="Ganti Tema">
+            <svg class="icon-moon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" width="15" height="15">
+              <path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"/>
+            </svg>
+            <svg class="icon-sun hidden" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" width="15" height="15">
+              <circle cx="12" cy="12" r="5"/>
+              <line x1="12" y1="1" x2="12" y2="3"/>
+              <line x1="12" y1="21" x2="12" y2="23"/>
+              <line x1="4.22" y1="4.22" x2="5.64" y2="5.64"/>
+              <line x1="18.36" y1="18.36" x2="19.78" y2="19.78"/>
+              <line x1="1" y1="12" x2="3" y2="12"/>
+              <line x1="21" y1="12" x2="23" y2="12"/>
+              <line x1="4.22" y1="19.78" x2="5.64" y2="18.36"/>
+              <line x1="18.36" y1="5.64" x2="19.78" y2="4.22"/>
+            </svg>
+          </button>
+          <button class="btn btn-sm" id="btn-refresh" title="Sinkron data">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" width="15" height="15">
+              <path d="M1 4v6h6M23 20v-6h-6"/>
+              <path d="M20.49 9A9 9 0 0 0 5.64 5.64L1 10m22 4-4.64 4.36A9 9 0 0 1 3.51 15"/>
+            </svg>
+          </button>
+        </div>
+      </div>
+
+      <!-- Jumlah Saldo Bar (di atas Jatah Hari Ini) -->
+      <div class="balance-bar-card" id="header-balance-wrap">
+        <div class="balance-bar-left">
+          <span class="balance-peek-label">Jumlah Saldo</span>
+          <span class="balance-peek-val" id="header-total-balance">Rp 0</span>
+        </div>
+        <button class="balance-peek-btn" id="btn-toggle-peek" title="Sembunyikan / Tampilkan Saldo" aria-label="Sembunyikan atau Tampilkan Saldo">
+          <span id="peek-icon">Sembunyikan</span>
+        </button>
+      </div>
+
+      <!-- Jatah Hero Card (Orivo Style) -->
+      <div class="jatah-card">
+        <div class="jatah-card-top">
+          <span class="orivo-pill green" id="jatah-main-label">Jatah Hari Ini</span>
+          <div class="timeframe-control" id="timeframe-toggle">
+            <button class="timeframe-btn active" data-timeframe="hari" id="btn-tf-hari">Hari</button>
+            <button class="timeframe-btn" data-timeframe="minggu" id="btn-tf-minggu">Minggu</button>
+            <button class="timeframe-btn" data-timeframe="bulan" id="btn-tf-bulan">Bulan</button>
+          </div>
+        </div>
+        <div class="jatah-amount neutral" id="jatah-amount">Rp 0</div>
+        <div class="progress-track">
+          <div class="progress-fill" id="jatah-progress" style="width:0%"></div>
+        </div>
+        <div class="jatah-meta" id="jatah-meta">— hari menuju tanggal gajian</div>
+      </div>
+
+      <!-- Saldo strip (Bento 3-col) -->
+      <div class="saldo-strip">
+        <div class="saldo-item">
+          <div class="saldo-label">Masuk</div>
+          <div class="saldo-value income" id="total-income">Rp 0</div>
+        </div>
+        <div class="saldo-item">
+          <div class="saldo-label">Keluar</div>
+          <div class="saldo-value expense" id="total-expense">Rp 0</div>
+        </div>
+        <div class="saldo-item">
+          <div class="saldo-label">Sisa</div>
+          <div class="saldo-value" id="total-sisa">Rp 0</div>
+        </div>
+      </div>
+
+      <!-- Jatah per Kategori -->
+      <div class="section-hdr">
+        <div class="section-title" id="cat-budget-title">Jatah Tiap Kategori (Hari)</div>
+        <button class="section-link" id="btn-open-budget-modal">Atur Jatah</button>
+      </div>
+      <div class="cat-budget-list" id="cat-budget-list">
+        <div class="loading">Memuat...</div>
+      </div>
+    </div><!-- /screen-beranda -->
+
+    <!-- ============================================
+         RINGKASAN (Financial Bento + Daftar Tunggu + Riwayat)
+    ============================================ -->
+    <div id="screen-ringkasan" class="screen hidden">
+      <div class="header">
+        <div>
+          <div class="header-eyebrow">Financial Bento</div>
+          <div class="header-title">Ringkasan &amp; Riwayat</div>
+        </div>
+        <div style="display:flex;align-items:center;gap:6px;">
+          <button class="btn btn-sm" id="btn-quick-inbox" title="Daftar Tunggu">
+            Daftar Tunggu <span class="quick-badge hidden" id="quick-inbox-badge">0</span>
+          </button>
+          <select class="form-input orivo-select-pill" id="summary-month">
+          </select>
+        </div>
+      </div>
+
+      <!-- Pending Inbox Banner (Daftar Tunggu) -->
+      <div id="pending-inbox-banner" class="pending-banner hidden" style="margin-top:12px;">
+        <div class="pending-banner-left">
+          <span class="pending-badge" id="pending-count-badge">0</span>
+          <div>
+            <div class="pending-title">Daftar Tunggu Struk &amp; TF</div>
+            <div class="pending-sub">Ada bukti pembayaran menunggu review</div>
+          </div>
+        </div>
+        <button class="btn btn-sm" id="btn-open-pending-list">Periksa →</button>
+      </div>
+
+      <div class="bento-grid" id="summary-stats">
+        <div class="bento-card bento-span-2">
+          <div class="bento-top">
+            <span class="orivo-pill indigo">Selisih Bersih</span>
+            <span class="bento-sub" id="sum-count">0 transaksi</span>
+          </div>
+          <div class="bento-hero-val" id="sum-net">Rp 0</div>
+          <div class="bento-sub mt-1">Rata-rata harian: <strong id="sum-avg">Rp 0</strong></div>
+        </div>
+
+        <div class="bento-card">
+          <div class="orivo-pill green mb-2">Pemasukan</div>
+          <div class="bento-val text-income" id="sum-income">Rp 0</div>
+        </div>
+
+        <div class="bento-card">
+          <div class="orivo-pill red mb-2">Pengeluaran</div>
+          <div class="bento-val text-expense" id="sum-expense">Rp 0</div>
+        </div>
+      </div>
+
+      <div class="section-hdr" style="margin-top:4px;">
+        <div class="section-title">Pengeluaran per Kategori</div>
+      </div>
+      <div class="bento-breakdown-card" id="cat-breakdown"></div>
+
+      <div class="section-hdr" style="margin-top:8px;">
+        <div class="section-title">Riwayat Aktivitas</div>
+      </div>
+      <div class="txn-list timeline-list" id="riwayat-list" style="padding-top:4px;">
+        <div class="loading">Memuat...</div>
+      </div>
+    </div><!-- /screen-ringkasan -->
+
+    <!-- ============================================
+         PENGATURAN
+    ============================================ -->
+    <div id="screen-pengaturan" class="screen hidden">
+      <div class="header">
+        <div class="header-title">Pengaturan</div>
+      </div>
+
+      <div class="settings-block">
+
+        <div class="settings-sep">Profil</div>
+        <div class="form-group">
+          <label class="form-label" for="set-nama">Nama</label>
+          <input type="text" id="set-nama" class="form-input" placeholder="Namamu" autocomplete="name">
+        </div>
+        <div class="form-group">
+          <label class="form-label" for="set-gaji">Tanggal Gajian</label>
+          <input type="number" id="set-gaji" class="form-input" min="1" max="31" inputmode="numeric">
+          <div class="text-sm text-muted mt-1">Tiap tanggal berapa kamu gajian?</div>
+        </div>
+        <button class="btn btn-primary btn-block" id="btn-save-settings">Simpan Profil</button>
+
+        <div class="settings-sep">Tampilan</div>
+        <div class="settings-row">
+          <span class="settings-row-label">Mode Malam</span>
+          <button class="btn btn-sm" id="btn-setting-theme-toggle">Nonaktif</button>
+        </div>
+
+        <div class="settings-sep">Jatah &amp; Anggaran</div>
+        <button class="btn btn-block" id="btn-setting-open-budget">Atur Jatah Tiap Kategori</button>
+
+        <div class="settings-sep">Akses Bersama Pasangan (Keluarga)</div>
+        <div class="pair-box">
+          <div style="font-size:12px;font-weight:800;margin-bottom:4px;">Sinkronkan dengan Pasangan</div>
+          <div class="text-sm text-muted" style="line-height:1.5;margin-bottom:12px;">
+            Bagikan link atau tunjukkan QR code ke pasangan. iPhone pasangan akan otomatis terhubung ke database spreadsheet yang sama.
+          </div>
+          <div style="display:flex;gap:8px;">
+            <button class="btn btn-sm btn-primary" id="btn-copy-pair-link" style="flex:1;">Salin Link</button>
+            <button class="btn btn-sm" id="btn-show-pair-qr" style="flex:1;">QR Code</button>
+          </div>
+        </div>
+
+        <div class="settings-sep">Kategori Custom</div>
+        <div id="custom-cat-list"></div>
+        <button class="btn btn-block mt-2" id="btn-add-cat">+ Tambah Kategori</button>
+
+        <div class="settings-sep">Koneksi</div>
+        <div class="settings-row">
+          <span class="settings-row-label">Status</span>
+          <span class="settings-row-value" id="conn-status">—</span>
+        </div>
+        <div class="settings-row">
+          <span class="settings-row-label">Terakhir sinkron</span>
+          <span class="settings-row-value" id="last-sync-label">—</span>
+        </div>
+        <div class="settings-row">
+          <span class="settings-row-label">URL Apps Script</span>
+          <button class="btn btn-sm" id="btn-change-url">Ubah</button>
+        </div>
+
+        <div style="display:flex;flex-direction:column;gap:8px;margin-top:24px;">
+          <button class="btn btn-block" id="btn-manual-sync">Sinkron Sekarang</button>
+          <button class="btn btn-sm btn-block"
+            style="border-color:var(--accent-red);color:var(--accent-red);"
+            id="btn-reset">Reset Data Lokal</button>
+        </div>
+
+      </div>
+    </div><!-- /screen-pengaturan -->
+
+    <!-- ============================================
+         BOTTOM NAV
+    ============================================ -->
+    <nav id="bottom-nav">
+      <button class="nav-item active" data-screen="beranda">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+          <path d="M3 9l9-7 9 7v11a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/>
+          <polyline points="9 22 9 12 15 12 15 22"/>
+        </svg>
+        Beranda
+      </button>
+      <button class="nav-add" id="btn-tambah" aria-label="Catat transaksi">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5">
+          <line x1="12" y1="5" x2="12" y2="19"/>
+          <line x1="5"  y1="12" x2="19" y2="12"/>
+        </svg>
+      </button>
+      <button class="nav-item" data-screen="ringkasan">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+          <line x1="18" y1="20" x2="18" y2="10"/>
+          <line x1="12" y1="20" x2="12" y2="4"/>
+          <line x1="6"  y1="20" x2="6"  y2="14"/>
+        </svg>
+        Ringkasan
+      </button>
+      <button class="nav-item" data-screen="pengaturan">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+          <circle cx="12" cy="12" r="3"/>
+          <path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 0 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 0 1-2.83-2.83l.06-.06A1.65 1.65 0 0 0 4.68 15a1.65 1.65 0 0 0-1.51-1H3a2 2 0 0 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 0 1 2.83-2.83l.06.06A1.65 1.65 0 0 0 9 4.68a1.65 1.65 0 0 0 1-1.51V3a2 2 0 0 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 0 1 2.83 2.83l-.06.06A1.65 1.65 0 0 0 19.4 9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 0 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"/>
+        </svg>
+        Atur
+      </button>
+    </nav>
+
+  </div><!-- /app -->
+
+
+  <!-- ==================================================
+       MODAL: TAMBAH / EDIT TRANSAKSI
+  ================================================== -->
+  <div class="modal-overlay" id="modal-transaksi" role="dialog" aria-modal="true">
+    <div class="modal-sheet">
+      <div class="modal-handle"></div>
+      <div class="modal-hdr">
+        <div class="modal-title" id="modal-txn-title">Catat Transaksi</div>
+        <button class="modal-close" id="btn-close-txn-modal" aria-label="Tutup">✕</button>
+      </div>
+      <div class="modal-body">
+
+        <!-- Opsi Catat: Input Manual vs Foto Struk / TF -->
+        <div class="form-group" id="txn-scan-option-wrap">
+          <button type="button" class="btn btn-block" id="btn-txn-scan-photo" style="background:var(--accent-soft);border-color:var(--accent);color:var(--accent);font-weight:700;">
+            Foto Struk / Bukti Transfer (Masuk Daftar Tunggu)
+          </button>
+        </div>
+
+        <!-- Type -->
+        <div class="form-group">
+          <div class="type-toggle">
+            <button class="type-btn active" data-type="pengeluaran" id="btn-type-out">Pengeluaran</button>
+            <button class="type-btn"        data-type="pemasukan"   id="btn-type-in">Pemasukan</button>
+          </div>
+        </div>
+
+        <!-- Amount -->
+        <div class="form-group">
+          <label class="form-label">Nominal</label>
+          <div class="amount-wrap">
+            <div class="amount-prefix">Rp</div>
+            <input type="number" class="form-input amount-input" id="txn-amount"
+              placeholder="0" min="0" step="any" inputmode="decimal">
+          </div>
+        </div>
+
+        <!-- Category -->
+        <div class="form-group">
+          <label class="form-label">Kategori</label>
+          <div class="cat-grid" id="cat-grid"></div>
+        </div>
+
+        <!-- Note -->
+        <div class="form-group">
+          <label class="form-label" for="txn-note">Catatan <span style="font-weight:400;text-transform:none;">(opsional)</span></label>
+          <input type="text" class="form-input" id="txn-note" placeholder="Tambahkan catatan…">
+        </div>
+
+        <!-- Date -->
+        <div class="form-group">
+          <label class="form-label" for="txn-date">Tanggal</label>
+          <input type="date" class="form-input" id="txn-date">
+        </div>
+
+        <button class="btn btn-primary btn-block" id="btn-save-txn">Simpan</button>
+        <button class="btn btn-block mt-2 btn-danger hidden" id="btn-delete-txn">Hapus Transaksi</button>
+
+      </div>
+    </div>
+  </div>
+
+  <!-- ==================================================
+       MODAL: DETAIL TRANSAKSI
+  ================================================== -->
+  <div class="modal-overlay" id="modal-detail" role="dialog" aria-modal="true">
+    <div class="modal-sheet">
+      <div class="modal-handle"></div>
+      <div class="modal-hdr">
+        <div class="modal-title">Detail</div>
+        <button class="modal-close" id="btn-close-detail" aria-label="Tutup">✕</button>
+      </div>
+      <div class="modal-body" id="detail-body"></div>
+    </div>
+  </div>
+
+  <!-- ==================================================
+       MODAL: TAMBAH KATEGORI
+  ================================================== -->
+  <div class="modal-overlay" id="modal-kategori" role="dialog" aria-modal="true">
+    <div class="modal-sheet">
+      <div class="modal-handle"></div>
+      <div class="modal-hdr">
+        <div class="modal-title">Kategori Baru</div>
+        <button class="modal-close" id="btn-close-cat-modal" aria-label="Tutup">✕</button>
+      </div>
+      <div class="modal-body">
+        <input type="hidden" id="new-cat-emoji" value="">
+        <div class="form-group">
+          <label class="form-label" for="new-cat-name">Nama Kategori</label>
+          <input type="text" class="form-input" id="new-cat-name" placeholder="Contoh: Kopi">
+        </div>
+        <div class="form-group">
+          <label class="form-label">Jenis</label>
+          <div class="type-toggle">
+            <button class="type-btn active" data-type="pengeluaran" id="new-cat-type-out">Pengeluaran</button>
+            <button class="type-btn"        data-type="pemasukan"   id="new-cat-type-in">Pemasukan</button>
+          </div>
+        </div>
+        <button class="btn btn-primary btn-block" id="btn-save-cat">Simpan Kategori</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- ==================================================
+       MODAL: ATUR JATAH KATEGORI
+  ================================================== -->
+  <div class="modal-overlay" id="modal-budget" role="dialog" aria-modal="true">
+    <div class="modal-sheet">
+      <div class="modal-handle"></div>
+      <div class="modal-hdr">
+        <div class="modal-title">Atur Jatah Kategori</div>
+        <button class="modal-close" id="btn-close-budget-modal" aria-label="Tutup">✕</button>
+      </div>
+      <div class="modal-body">
+        <p class="text-sm text-muted" style="margin-bottom:16px;line-height:1.5;">
+          Tentukan jatah/anggaran untuk tiap kategori. Nilai otomatis dikonversi ke jatah harian, mingguan, dan bulanan.
+        </p>
+
+        <div class="form-group">
+          <label class="form-label" for="budget-cat-select">Pilih Kategori</label>
+          <select id="budget-cat-select" class="form-input" style="font-size:14px;"></select>
+        </div>
+
+        <div class="form-group">
+          <label class="form-label">Basis Periode Input</label>
+          <div class="type-toggle">
+            <button class="type-btn" data-basis="hari" id="btn-budget-basis-hari">Per Hari</button>
+            <button class="type-btn" data-basis="minggu" id="btn-budget-basis-minggu">Per Minggu</button>
+            <button class="type-btn active" data-basis="bulan" id="btn-budget-basis-bulan">Per Bulan</button>
+          </div>
+        </div>
+
+        <div class="form-group">
+          <label class="form-label" id="budget-nominal-label">Nominal Jatah (Bulanan)</label>
+          <div class="amount-wrap">
+            <div class="amount-prefix">Rp</div>
+            <input type="number" class="form-input amount-input" id="budget-amount"
+              placeholder="0" min="0" step="any" inputmode="decimal">
+          </div>
+          <div class="text-sm text-muted mt-2" id="budget-conversion-hint">
+            ≈ Rp 0 / hari · Rp 0 / minggu · Rp 0 / bulan
+          </div>
+        </div>
+
+        <button class="btn btn-primary btn-block" id="btn-save-cat-budget">Simpan Jatah</button>
+        <button class="btn btn-block mt-2 hidden" id="btn-reset-cat-budget" style="border-color:var(--accent-red);color:var(--accent-red);">Hapus Jatah Kategori Ini</button>
+
+        <div class="settings-sep" style="margin-top:24px;border-top:1px solid var(--border);padding-top:16px;">Jatah yang Sudah Aktif</div>
+        <div id="active-budget-summary-list" style="margin-top:8px;"></div>
+
+        <div class="settings-sep" style="margin-top:24px;border-top:1px solid var(--border);padding-top:16px;">Kategori Tampil di Beranda</div>
+        <p class="text-sm text-muted" style="margin-bottom:8px;">Centang kategori yang ingin kamu tampilkan di Beranda:</p>
+        <div id="cat-pinned-checkbox-list" style="margin-top:8px;"></div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ==================================================
+       MODAL: DAFTAR TUNGGU STRUK & BUKTI TRANSFER
+  ================================================== -->
+  <div class="modal-overlay" id="modal-pending" role="dialog" aria-modal="true">
+    <div class="modal-sheet">
+      <div class="modal-handle"></div>
+      <div class="modal-hdr">
+        <div class="modal-title">Daftar Tunggu Struk &amp; TF</div>
+        <button class="modal-close" id="btn-close-pending-modal" aria-label="Tutup">✕</button>
+      </div>
+      <div class="modal-body">
+        <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:12px;">
+          <span class="text-sm text-muted">Belum dicatat resmi. Periksa ulang sebelum disetujui.</span>
+          <button class="btn btn-sm" id="btn-add-more-pending">+ Tambah</button>
+        </div>
+        <div class="pending-list" id="pending-items-list"></div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ==================================================
+       MODAL: QR CODE & LINK PASANGAN
+  ================================================== -->
+  <div class="modal-overlay" id="modal-pair-qr" role="dialog" aria-modal="true">
+    <div class="modal-sheet">
+      <div class="modal-handle"></div>
+      <div class="modal-hdr">
+        <div class="modal-title">Akses Bersama Pasangan</div>
+        <button class="modal-close" id="btn-close-pair-modal" aria-label="Tutup">✕</button>
+      </div>
+      <div class="modal-body" style="text-align:center;">
+        <p class="text-sm text-muted" style="margin-bottom:12px;line-height:1.5;">
+          Buka kamera iPhone pasanganmu dan arahkan ke QR code ini untuk menghubungkan langsung:
+        </p>
+        <canvas id="pair-qr-canvas" class="pair-qr-canvas"></canvas>
+        <div style="margin-top:12px;">
+          <input type="text" id="pair-link-input" class="form-input text-sm" readonly style="font-size:11px;padding:8px;background:var(--bg-secondary);text-align:center;">
+          <button class="btn btn-primary btn-block mt-2" id="btn-modal-copy-pair-link">Salin Link Pasangan</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ==================================================
+       MODAL: PHOTO PREVIEW
+  ================================================== -->
+  <div class="modal-overlay" id="modal-photo-preview" role="dialog" aria-modal="true">
+    <div class="modal-sheet">
+      <div class="modal-handle"></div>
+      <div class="modal-hdr">
+        <div class="modal-title">Foto Struk / Bukti Transfer</div>
+        <button class="modal-close" id="btn-close-preview-modal" aria-label="Tutup">✕</button>
+      </div>
+      <div class="modal-body" style="text-align:center;">
+        <img id="preview-photo-img" src="" alt="Bukti Struk" style="max-width:100%;max-height:70vh;border:1.5px solid var(--border-dark);object-fit:contain;">
+      </div>
+    </div>
+  </div>
+
+  <!-- ==================================================
+       OVERLAY: OCR SCAN PROGRESS
+  ================================================== -->
+  <div class="ocr-progress-overlay hidden" id="ocr-progress-overlay">
+    <div class="ocr-progress-card">
+      <div class="ocr-spinner" style="font-size:18px;font-weight:800;color:var(--accent);">···</div>
+      <div style="font-size:14px;font-weight:800;" id="ocr-progress-title">Memindai Struk…</div>
+      <div class="text-sm text-muted mt-2" id="ocr-progress-desc">Membaca total transaksi &amp; bukti transfer</div>
+      <div class="progress-track" style="margin-top:16px;">
+        <div class="progress-fill" id="ocr-progress-bar" style="width:20%"></div>
+      </div>
+    </div>
+  </div>
+
+  <!-- TOAST -->
+  <div id="toast" role="status" aria-live="polite"></div>
+
+</div><!-- /dompetku -->
+
+<!-- External Scripts (OCR & QR) -->
+<script src="https://cdn.jsdelivr.net/npm/tesseract.js@5/dist/tesseract.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/qrcode@1.5.3/build/qrcode.min.js"></script>
+
+<!-- App Scripts (order matters) -->
+<script src="assets/js/storage.js"></script>
+<script src="assets/js/api.js"></script>
+<script src="assets/js/ocr.js"></script>
+<script src="assets/js/ui.js"></script>
+<script src="assets/js/app.js"></script>
+<script>
+  // Register Service Worker for offline/PWA support
+  if ('serviceWorker' in navigator) {
+    window.addEventListener('load', () => {
+      navigator.serviceWorker.register('/service-worker.js')
+        .catch(() => {/* silent fail in dev */});
+    });
+  }
+</script>
+</body>
+</html>
