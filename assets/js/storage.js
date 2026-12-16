@@ -76,6 +76,10 @@ const Storage = (() => {
     getTheme: () => get('theme', 'light'),
     setTheme: (t) => set('theme', t),
 
+    // Custom Homescreen Logo (base64 PNG data URL)
+    getCustomIcon: () => get('custom_icon', null),
+    setCustomIcon: (d) => set('custom_icon', d),
+
     // Offline sync queue
     getQueue:    () => get('queue', []),
     addToQueue,

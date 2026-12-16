@@ -188,12 +188,11 @@
     </div><!-- /screen-beranda -->
 
     <!-- ============================================
-         RINGKASAN (Financial Bento + Daftar Tunggu + Riwayat)
+         RINGKASAN (Daftar Tunggu + Riwayat)
     ============================================ -->
     <div id="screen-ringkasan" class="screen hidden">
       <div class="header">
         <div>
-          <div class="header-eyebrow">Financial Bento</div>
           <div class="header-title">Ringkasan &amp; Riwayat</div>
         </div>
         <div style="display:flex;align-items:center;gap:6px;">
@@ -277,6 +276,32 @@
         <div class="settings-row">
           <span class="settings-row-label">Mode Malam</span>
           <button class="btn btn-sm" id="btn-setting-theme-toggle">Nonaktif</button>
+        </div>
+
+        <div class="logo-setting-box">
+          <div class="logo-setting-top">
+            <img id="homescreen-logo-preview" class="logo-preview-img" src="assets/icons/icon-192.png" alt="Preview Logo">
+            <div style="flex:1;min-width:0;">
+              <div style="font-size:13px;font-weight:700;">Logo Homescreen</div>
+              <div class="text-sm text-muted" style="line-height:1.4;margin-top:2px;">
+                Pilih monogram atau upload gambar sendiri untuk ikon aplikasi.
+              </div>
+            </div>
+          </div>
+          <input type="file" id="logo-file-input" accept="image/*" style="display:none;">
+          <div class="logo-preset-row">
+            <button type="button" class="btn btn-sm logo-preset-btn" data-bg="#4F46E5" data-fg="#FFFFFF">Indigo</button>
+            <button type="button" class="btn btn-sm logo-preset-btn" data-bg="#111827" data-fg="#FFFFFF">Hitam</button>
+            <button type="button" class="btn btn-sm logo-preset-btn" data-bg="#059669" data-fg="#FFFFFF">Hijau</button>
+            <button type="button" class="btn btn-sm logo-preset-btn" data-bg="#FFFFFF" data-fg="#111827">Putih</button>
+          </div>
+          <div style="display:flex;gap:8px;margin-top:8px;">
+            <button type="button" class="btn btn-sm btn-primary" id="btn-upload-logo" style="flex:1;">Pilih Gambar / Foto</button>
+            <button type="button" class="btn btn-sm hidden" id="btn-reset-logo">Reset Default</button>
+          </div>
+          <div class="text-sm text-muted" style="font-size:11px;line-height:1.45;margin-top:8px;">
+            Setelah mengganti logo, buka di Safari lalu pilih <strong>Share → Add to Home Screen</strong> ulang agar ikon di layar utama iPhone terbarui.
+          </div>
         </div>
 
         <div class="settings-sep">Jatah &amp; Anggaran</div>

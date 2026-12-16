@@ -56,11 +56,123 @@ const app = (() => {
   };
 
   // ============================================================
+  // CUSTOM HOMESCREEN LOGO
+  // ============================================================
+
+  let _manifestBlobUrl = null;
+
+  const applyCustomLogo = (dataUrl) => {
+    const iconSrc = dataUrl || 'assets/icons/icon-192.png';
+
+    // Update iOS apple-touch-icon
+    const appleIcon = document.querySelector('link[rel="apple-touch-icon"]');
+    if (appleIcon) appleIcon.setAttribute('href', iconSrc);
+
+    // Update preview in Pengaturan
+    const previewImg = document.getElementById('homescreen-logo-preview');
+    if (previewImg) previewImg.src = iconSrc;
+
+    // Show/hide Reset button
+    document.getElementById('btn-reset-logo')?.classList.toggle('hidden', !dataUrl);
+
+    // Update manifest dynamically for PWA install
+    const manifestLink = document.querySelector('link[rel="manifest"]');
+    if (manifestLink) {
+      if (_manifestBlobUrl) {
+        URL.revokeObjectURL(_manifestBlobUrl);
+        _manifestBlobUrl = null;
+      }
+      if (dataUrl) {
+        const dynamicManifest = {
+          name: 'Dompetku',
+          short_name: 'Dompetku',
+          description: 'Tahu berapa yang aman kamu pakai hari ini',
+          start_url: window.location.origin + window.location.pathname,
+          scope: './',
+          display: 'standalone',
+          background_color: state.theme === 'dark' ? '#0A0B0E' : '#F7F8FA',
+          theme_color: state.theme === 'dark' ? '#0A0B0E' : '#F7F8FA',
+          orientation: 'portrait',
+          lang: 'id',
+          icons: [
+            { src: dataUrl, sizes: '192x192', type: 'image/png' },
+            { src: dataUrl, sizes: '512x512', type: 'image/png' }
+          ]
+        };
+        const blob = new Blob([JSON.stringify(dynamicManifest)], { type: 'application/manifest+json' });
+        _manifestBlobUrl = URL.createObjectURL(blob);
+        manifestLink.setAttribute('href', _manifestBlobUrl);
+      } else {
+        manifestLink.setAttribute('href', 'manifest.json');
+      }
+    }
+  };
+
+  const generatePresetLogo = (bgColor, fgColor) => {
+    const size = 180;
+    const canvas = document.createElement('canvas');
+    canvas.width = size;
+    canvas.height = size;
+    const ctx = canvas.getContext('2d');
+
+    ctx.fillStyle = bgColor;
+    ctx.fillRect(0, 0, size, size);
+
+    ctx.fillStyle = fgColor;
+    ctx.font = '800 96px Inter, -apple-system, BlinkMacSystemFont, sans-serif';
+    ctx.textAlign = 'center';
+    ctx.textBaseline = 'middle';
+    ctx.fillText('D', size / 2, size / 2 + 4);
+
+    const dataUrl = canvas.toDataURL('image/png');
+    Storage.setCustomIcon(dataUrl);
+    applyCustomLogo(dataUrl);
+    UI.toast('Logo diperbarui. Add to Home Screen ulang di Safari untuk menerapkan');
+  };
+
+  const handleLogoUpload = (file) => {
+    if (!file) return;
+    const img = new Image();
+    const objUrl = URL.createObjectURL(file);
+    img.onload = () => {
+      const size = 180;
+      const canvas = document.createElement('canvas');
+      canvas.width = size;
+      canvas.height = size;
+      const ctx = canvas.getContext('2d');
+
+      // Center-crop square
+      const minSide = Math.min(img.width, img.height);
+      const sx = (img.width - minSide) / 2;
+      const sy = (img.height - minSide) / 2;
+      ctx.drawImage(img, sx, sy, minSide, minSide, 0, 0, size, size);
+
+      URL.revokeObjectURL(objUrl);
+      const dataUrl = canvas.toDataURL('image/png');
+      Storage.setCustomIcon(dataUrl);
+      applyCustomLogo(dataUrl);
+      UI.toast('Logo diperbarui. Add to Home Screen ulang di Safari untuk menerapkan');
+    };
+    img.onerror = () => {
+      URL.revokeObjectURL(objUrl);
+      UI.toast('Gagal membaca gambar logo');
+    };
+    img.src = objUrl;
+  };
+
+  const resetCustomLogo = () => {
+    Storage.setCustomIcon(null);
+    applyCustomLogo(null);
+    UI.toast('Logo dikembalikan ke default');
+  };
+
+  // ============================================================
   // BOOTSTRAP
   // ============================================================
 
   const init = () => {
     applyTheme(Storage.getTheme());
+    applyCustomLogo(Storage.getCustomIcon());
 
     // 1. Check for Couple Pairing Link (#pair=...)
     const hash = window.location.hash || '';
@@ -1690,6 +1802,18 @@ const app = (() => {
 
     // ---- Settings ----
     document.getElementById('btn-save-settings').addEventListener('click', saveSettings);
+    document.getElementById('btn-upload-logo')?.addEventListener('click', () => {
+      document.getElementById('logo-file-input')?.click();
+    });
+    document.getElementById('logo-file-input')?.addEventListener('change', (e) => {
+      const file = e.target.files?.[0];
+      if (file) handleLogoUpload(file);
+      e.target.value = '';
+    });
+    document.querySelectorAll('.logo-preset-btn').forEach((btn) => {
+      btn.addEventListener('click', () => generatePresetLogo(btn.dataset.bg, btn.dataset.fg));
+    });
+    document.getElementById('btn-reset-logo')?.addEventListener('click', resetCustomLogo);
     document.getElementById('btn-manual-sync').addEventListener('click', () => syncData());
     document.getElementById('btn-change-url').addEventListener('click', () => {
       if (confirm('Ubah URL Apps Script? Koneksi saat ini akan diatur ulang.')) {
