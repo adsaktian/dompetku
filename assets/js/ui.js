@@ -21,10 +21,11 @@ const UI = (() => {
     if (!dateStr) return '—';
     const d = new Date(dateStr.includes('T') ? dateStr : dateStr + 'T00:00:00');
     if (isNaN(d)) return dateStr;
-    if (format === 'short')  return d.toLocaleDateString('id-ID', { day: 'numeric', month: 'short' });
-    if (format === 'full')   return d.toLocaleDateString('id-ID', { weekday: 'long', day: 'numeric', month: 'long', year: 'numeric' });
-    if (format === 'month')  return d.toLocaleDateString('id-ID', { month: 'long', year: 'numeric' });
-    if (format === 'yymm')   return d.toLocaleDateString('id-ID', { month: 'short', year: 'numeric' });
+    const loc = typeof I18N !== 'undefined' ? I18N.getLocale() : 'id-ID';
+    if (format === 'short')  return d.toLocaleDateString(loc, { day: 'numeric', month: 'short' });
+    if (format === 'full')   return d.toLocaleDateString(loc, { weekday: 'long', day: 'numeric', month: 'long', year: 'numeric' });
+    if (format === 'month')  return d.toLocaleDateString(loc, { month: 'long', year: 'numeric' });
+    if (format === 'yymm')   return d.toLocaleDateString(loc, { month: 'short', year: 'numeric' });
     return dateStr;
   };
 
@@ -54,18 +55,43 @@ const UI = (() => {
 
   // ---- Transaction Item DOM Element ----
   const txnItem = (txn, categories, onClick) => {
-    const cat = categories.find((c) => c.nama === txn.kategori) || { nama: txn.kategori };
-    const isIncome = txn.jenis === 'pemasukan';
-    const sign     = isIncome ? '+' : '−';
-    const cls      = isIncome ? 'income' : 'expense';
+    const isTransfer = txn.jenis === 'transfer';
+    const isIncome   = txn.jenis === 'pemasukan';
+    const cat        = categories.find((c) => c.nama === txn.kategori) || { nama: txn.kategori };
+    const sign       = isTransfer ? '⇄ ' : (isIncome ? '+' : '−');
+    const cls        = isTransfer ? 'transfer' : (isIncome ? 'income' : 'expense');
+
+    const src = txn.sumber_dana || 'digital';
+    let srcLabel = 'Digital';
+    let srcCls   = 'digital';
+    if (src === 'cash') {
+      srcLabel = 'Cash';
+      srcCls   = 'cash';
+    } else if (src === 'digital->cash') {
+      srcLabel = 'Digital → Cash';
+      srcCls   = 'transfer';
+    } else if (src === 'cash->digital') {
+      srcLabel = 'Cash → Digital';
+      srcCls   = 'transfer';
+    }
+
+    const titleText = isTransfer
+      ? (txn.catatan || (typeof I18N !== 'undefined' ? I18N.t('pindah_saldo') : 'Pindah Saldo'))
+      : (txn.catatan || cat.nama);
+    const metaText = isTransfer
+      ? `${srcLabel} · ${formatDate(txn.tanggal)}`
+      : `${esc(cat.nama)} · ${formatDate(txn.tanggal)}`;
 
     const el = document.createElement('div');
     el.className = 'txn-item ' + cls;
     el.dataset.id = txn.id;
     el.innerHTML = `
       <div class="txn-info">
-        <div class="txn-name">${esc(txn.catatan || cat.nama)}</div>
-        <div class="txn-meta">${esc(cat.nama)} · ${formatDate(txn.tanggal)}</div>
+        <div class="txn-name">${esc(titleText)}</div>
+        <div class="txn-meta">
+          <span>${metaText}</span>
+          <span class="src-badge ${srcCls}">${esc(srcLabel)}</span>
+        </div>
       </div>
       <div class="txn-amount ${cls}">${sign}${formatRupiah(txn.nominal)}</div>
     `;
@@ -115,7 +141,10 @@ const UI = (() => {
       const moreBtn = document.createElement('button');
       moreBtn.type = 'button';
       moreBtn.className = 'cat-item cat-more-btn';
-      moreBtn.innerHTML = `<span class="cat-item-name">Lainnya (${categories.length - visible.length}+)</span>`;
+      const label = typeof I18N !== 'undefined'
+        ? I18N.t('lainnya', { n: categories.length - visible.length })
+        : `Lainnya (${categories.length - visible.length}+)`;
+      moreBtn.innerHTML = `<span class="cat-item-name">${esc(label)}</span>`;
       moreBtn.addEventListener('click', onShowAll);
       items.push(moreBtn);
     }

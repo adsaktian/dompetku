@@ -1106,6 +1106,7 @@ body {
 }
 .type-btn.active[data-type="pemasukan"]   { background: var(--accent-green); color: #fff; }
 .type-btn.active[data-type="pengeluaran"] { background: var(--accent-red);   color: #fff; }
+.type-btn.active[data-type="transfer"]    { background: var(--accent);       color: #fff; }
 
 /* Category single-row horizontal scroll */
 .cat-grid {
@@ -1430,6 +1431,399 @@ body {
   padding: var(--sp-8);
   font-size: 12px; font-weight: 600;
   color: var(--text-muted);
+}
+
+/* ============================================================
+   LANGUAGE QUICK PILL
+   ============================================================ */
+
+.lang-quick-pill {
+  display: inline-flex;
+  background: var(--bg-secondary);
+  border: 1px solid var(--border);
+  border-radius: var(--r-pill);
+  padding: 2px;
+}
+
+.lang-quick-btn {
+  padding: 4px 8px;
+  font-size: 10px;
+  font-weight: 700;
+  border: none;
+  border-radius: var(--r-pill);
+  background: transparent;
+  color: var(--text-muted);
+  cursor: pointer;
+  font-family: var(--font);
+  transition: all var(--t);
+}
+
+.lang-quick-btn.active {
+  background: var(--bg-card);
+  color: var(--text);
+  box-shadow: var(--shadow-xs);
+}
+
+/* ============================================================
+   BERANDA: KARTU SALDO (CASH VS DIGITAL)
+   ============================================================ */
+
+.saldo-hero-card {
+  margin: var(--sp-3) var(--sp-4) var(--sp-3);
+  background: var(--bg-card);
+  border: 1px solid var(--border);
+  border-radius: var(--r-lg);
+  padding: var(--sp-4) var(--sp-5);
+  box-shadow: var(--shadow-md);
+}
+
+.saldo-hero-top {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: var(--sp-2);
+}
+
+.saldo-hero-label {
+  font-size: 10.5px;
+  font-weight: 700;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  color: var(--text-muted);
+}
+
+.saldo-hero-amount {
+  font-size: clamp(1.6rem, 7.5vw, 2.1rem);
+  font-weight: 800;
+  letter-spacing: -0.03em;
+  color: var(--text);
+  line-height: 1.2;
+  margin-top: 2px;
+  font-variant-numeric: tabular-nums;
+}
+
+.saldo-hero-ratio {
+  font-size: 11px;
+  font-weight: 600;
+  color: var(--text-secondary);
+  margin-top: 3px;
+  font-variant-numeric: tabular-nums;
+}
+
+/* Segmented Dotted Progress Bar */
+.segmented-bar {
+  display: flex;
+  align-items: center;
+  gap: 3px;
+  margin: var(--sp-3) 0 var(--sp-4);
+  height: 10px;
+}
+
+.seg-dot {
+  flex: 1;
+  height: 8px;
+  border-radius: 999px;
+  background: var(--bg-secondary);
+  transition: background 0.3s ease;
+}
+
+.seg-dot.seg-cash    { background: #10B981; }
+.seg-dot.seg-digital { background: #3B82F6; }
+.seg-dot.seg-used    { background: #4B5563; opacity: 0.45; }
+[data-theme="dark"] .seg-dot.seg-used { background: #374151; opacity: 0.9; }
+
+/* Split Card 2 Columns: Cash & Digital */
+.saldo-split-grid {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: var(--sp-3);
+}
+
+.saldo-split-col {
+  background: var(--bg-secondary);
+  border: 1px solid var(--border);
+  border-radius: var(--r-md);
+  padding: 10px 12px;
+}
+
+.saldo-split-hdr {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  margin-bottom: 4px;
+}
+
+.src-icon {
+  width: 22px;
+  height: 22px;
+  border-radius: 6px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+}
+.src-icon.cash-icon    { background: rgba(16, 185, 129, 0.16); color: #10B981; }
+.src-icon.digital-icon { background: rgba(59, 130, 246, 0.16); color: #3B82F6; }
+
+.saldo-split-title {
+  font-size: 10.5px;
+  font-weight: 800;
+  letter-spacing: 0.05em;
+  color: var(--text-secondary);
+}
+
+.saldo-split-val {
+  font-size: 14px;
+  font-weight: 800;
+  color: var(--text);
+  font-variant-numeric: tabular-nums;
+}
+
+.saldo-split-sub {
+  font-size: 10.5px;
+  color: var(--text-muted);
+  margin-top: 2px;
+  font-variant-numeric: tabular-nums;
+}
+
+/* Source badge inside transaction row */
+.txn-meta {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  flex-wrap: wrap;
+}
+
+.src-badge {
+  display: inline-flex;
+  align-items: center;
+  padding: 1px 6px;
+  border-radius: var(--r-pill);
+  font-size: 9.5px;
+  font-weight: 700;
+  letter-spacing: 0.02em;
+}
+.src-badge.cash     { background: rgba(16, 185, 129, 0.14); color: #10B981; }
+.src-badge.digital  { background: rgba(59, 130, 246, 0.14); color: #3B82F6; }
+.src-badge.transfer { background: var(--accent-soft); color: var(--accent); }
+
+.txn-amount.transfer { color: var(--accent); }
+.timeline-list .txn-item.transfer::before { background: var(--accent); }
+
+/* ============================================================
+   STATISTIK: MONTH SWITCHER, STACKED BAR & HEATMAP CALENDAR
+   ============================================================ */
+
+.month-switcher {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  margin: var(--sp-3) var(--sp-4) var(--sp-3);
+  background: var(--bg-card);
+  border: 1px solid var(--border);
+  border-radius: var(--r-pill);
+  padding: 6px 8px;
+  box-shadow: var(--shadow-xs);
+}
+
+.month-nav-btn {
+  width: 32px;
+  height: 32px;
+  border-radius: var(--r-pill);
+  border: 1px solid var(--border);
+  background: var(--bg-secondary);
+  color: var(--text);
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  cursor: pointer;
+  transition: transform var(--t);
+}
+.month-nav-btn:active { transform: scale(0.92); }
+
+.month-nav-label {
+  font-size: 13px;
+  font-weight: 800;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  color: var(--text);
+}
+
+.stat-hero-card {
+  margin: 0 var(--sp-4) var(--sp-3);
+  background: var(--bg-card);
+  border: 1px solid var(--border);
+  border-radius: var(--r-lg);
+  padding: var(--sp-5);
+  text-align: center;
+  box-shadow: var(--shadow-sm);
+}
+
+.stat-hero-label {
+  font-size: 11px;
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 0.06em;
+  color: var(--text-muted);
+}
+
+.stat-hero-amount {
+  font-size: clamp(1.8rem, 8vw, 2.3rem);
+  font-weight: 800;
+  letter-spacing: -0.03em;
+  margin: 4px 0;
+  font-variant-numeric: tabular-nums;
+}
+
+.stat-hero-meta {
+  font-size: 12px;
+  font-weight: 500;
+  color: var(--text-secondary);
+  margin-bottom: var(--sp-4);
+}
+
+.stacked-bar {
+  display: flex;
+  width: 100%;
+  height: 10px;
+  background: var(--bg-secondary);
+  border-radius: var(--r-pill);
+  overflow: hidden;
+  gap: 2px;
+}
+
+.stacked-seg {
+  height: 100%;
+  min-width: 4px;
+  transition: width 0.4s ease;
+}
+
+.breakdown-dot {
+  width: 10px;
+  height: 10px;
+  border-radius: 50%;
+  flex-shrink: 0;
+}
+
+/* Activity Heatmap Calendar */
+.cal-legend {
+  display: flex;
+  align-items: center;
+  gap: 4px;
+  font-size: 10px;
+  color: var(--text-muted);
+  font-weight: 600;
+}
+
+.cal-legend-box {
+  width: 10px;
+  height: 10px;
+  border-radius: 3px;
+  display: inline-block;
+  border: 1px solid var(--border);
+}
+
+.cal-card {
+  margin: 0 var(--sp-4) var(--sp-3);
+  background: var(--bg-card);
+  border: 1px solid var(--border);
+  border-radius: var(--r-lg);
+  padding: var(--sp-3);
+  box-shadow: var(--shadow-sm);
+}
+
+.cal-weekdays {
+  display: grid;
+  grid-template-columns: repeat(7, 1fr);
+  gap: 5px;
+  margin-bottom: 6px;
+  text-align: center;
+  font-size: 10px;
+  font-weight: 700;
+  color: var(--text-muted);
+}
+
+.cal-grid {
+  display: grid;
+  grid-template-columns: repeat(7, 1fr);
+  gap: 5px;
+}
+
+.cal-cell {
+  position: relative;
+  aspect-ratio: 1 / 1;
+  border-radius: 9px;
+  border: 1px solid transparent;
+  background: var(--bg-secondary);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 12px;
+  font-weight: 600;
+  color: var(--text);
+  cursor: pointer;
+  user-select: none;
+  transition: transform var(--t), border-color var(--t);
+}
+.cal-cell.empty {
+  background: transparent;
+  border-color: transparent;
+  cursor: default;
+}
+.cal-cell:not(.empty):active { transform: scale(0.93); }
+
+/* Heatmap Intensity Levels (Pink/Red gradient) */
+.heat-0 { background: var(--bg-secondary); color: var(--text-secondary); }
+.heat-1 { background: rgba(244, 63, 94, 0.16); color: var(--text); }
+.heat-2 { background: rgba(244, 63, 94, 0.34); color: var(--text); }
+.heat-3 { background: rgba(244, 63, 94, 0.62); color: #FFFFFF; }
+.heat-4 { background: #E11D48; color: #FFFFFF; font-weight: 800; }
+
+/* Selected Date bright border */
+.cal-cell.selected {
+  border: 2px solid var(--text) !important;
+  box-shadow: 0 0 0 1px var(--bg-card);
+}
+[data-theme="dark"] .cal-cell.selected {
+  border: 2px solid #FFFFFF !important;
+}
+
+.cal-count-badge {
+  position: absolute;
+  top: 2px;
+  right: 4px;
+  font-size: 8.5px;
+  font-weight: 800;
+  line-height: 1;
+  opacity: 0.9;
+}
+
+.cal-day-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  margin: var(--sp-2) var(--sp-4) var(--sp-2);
+  padding: 10px var(--sp-4);
+  background: var(--bg-card);
+  border: 1px solid var(--border);
+  border-radius: var(--r-md);
+  box-shadow: var(--shadow-xs);
+}
+
+.cal-day-title {
+  font-size: 12.5px;
+  font-weight: 700;
+  color: var(--text);
+}
+
+.cal-day-sub {
+  font-size: 11px;
+  color: var(--text-muted);
+}
+
+.cal-day-total {
+  font-size: 13.5px;
+  font-weight: 800;
+  font-variant-numeric: tabular-nums;
 }
 
 /* ============================================================

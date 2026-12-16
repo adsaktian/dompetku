@@ -94,12 +94,12 @@ function ensureSheets(ss) {
   // ---- Transaksi ----
   if (names.indexOf(SHEET_TRANSAKSI) === -1) {
     var ts = ss.insertSheet(SHEET_TRANSAKSI);
-    ts.appendRow(['id', 'tanggal', 'jenis', 'nominal', 'kategori', 'catatan', 'dibuat_pada']);
+    ts.appendRow(['id', 'tanggal', 'jenis', 'nominal', 'kategori', 'catatan', 'dibuat_pada', 'sumber_dana']);
     ts.setFrozenRows(1);
     ts.setColumnWidth(1, 160);
     ts.setColumnWidth(7, 180);
     // Format header
-    ts.getRange(1, 1, 1, 7)
+    ts.getRange(1, 1, 1, 8)
       .setBackground('#222222')
       .setFontColor('#F6F6F3')
       .setFontWeight('bold');
@@ -213,6 +213,7 @@ function addTransaction(ss, body) {
     body.kategori || '',
     body.catatan  || '',
     now,
+    body.sumber_dana || 'digital',
   ]);
 
   return { id: id, dibuat_pada: now };
@@ -229,6 +230,9 @@ function updateTransaction(ss, body) {
       sheet.getRange(i + 1, 4).setValue(parseFloat(body.nominal) || data[i][3]);
       sheet.getRange(i + 1, 5).setValue(body.kategori || data[i][4]);
       sheet.getRange(i + 1, 6).setValue(body.catatan  !== undefined ? body.catatan : data[i][5]);
+      if (body.sumber_dana !== undefined) {
+        sheet.getRange(i + 1, 8).setValue(body.sumber_dana);
+      }
       return { updated: body.id };
     }
   }

@@ -80,6 +80,14 @@ const Storage = (() => {
     getCustomIcon: () => get('custom_icon', null),
     setCustomIcon: (d) => set('custom_icon', d),
 
+    // Split Balances (Cash vs Digital) & Initial Balances
+    getBalances: () => get('saldo', null),
+    setBalances: (b) => set('saldo', b),
+
+    // Language ('id' | 'en')
+    getLang: () => get('lang', 'id'),
+    setLang: (l) => set('lang', l),
+
     // Offline sync queue
     getQueue:    () => get('queue', []),
     addToQueue,

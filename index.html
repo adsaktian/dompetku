@@ -108,6 +108,10 @@
           <div class="header-title" id="current-month-label">November 2026</div>
         </div>
         <div style="display:flex;align-items:center;gap:6px;">
+          <div class="lang-quick-pill" id="lang-quick-toggle" title="Bahasa / Language">
+            <button type="button" class="lang-quick-btn active" data-lang="id">ID</button>
+            <button type="button" class="lang-quick-btn" data-lang="en">EN</button>
+          </div>
           <button class="btn btn-sm" id="btn-theme-toggle" title="Ganti Mode Siang/Malam" aria-label="Ganti Tema">
             <svg class="icon-moon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" width="15" height="15">
               <path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"/>
@@ -133,25 +137,63 @@
         </div>
       </div>
 
-      <!-- Jumlah Saldo Bar (di atas Jatah Hari Ini) -->
-      <div class="balance-bar-card" id="header-balance-wrap">
-        <div class="balance-bar-left">
-          <span class="balance-peek-label">Jumlah Saldo</span>
-          <span class="balance-peek-val" id="header-total-balance">Rp 0</span>
+      <!-- Kartu Saldo Beranda (Cash vs Digital) -->
+      <div class="saldo-hero-card" id="header-balance-wrap">
+        <div class="saldo-hero-top">
+          <div>
+            <div class="saldo-hero-label" data-i18n="total_saldo">TOTAL SALDO</div>
+            <div class="saldo-hero-amount" id="header-total-balance">Rp 0</div>
+            <div class="saldo-hero-ratio" id="balance-usage-ratio">0% • Rp 0 / Rp 0</div>
+          </div>
+          <button class="balance-peek-btn" id="btn-toggle-peek" title="Sembunyikan / Tampilkan Saldo" aria-label="Sembunyikan atau Tampilkan Saldo">
+            <span id="peek-icon" data-i18n="hide_btn">Sembunyikan</span>
+          </button>
         </div>
-        <button class="balance-peek-btn" id="btn-toggle-peek" title="Sembunyikan / Tampilkan Saldo" aria-label="Sembunyikan atau Tampilkan Saldo">
-          <span id="peek-icon">Sembunyikan</span>
-        </button>
+
+        <!-- Segmented Dotted Progress Bar (Cash Green, Digital Blue, Used Dark Gray) -->
+        <div class="segmented-bar" id="balance-segmented-bar" aria-label="Proporsi Saldo"></div>
+
+        <!-- Split Card 2 Kolom: CASH & DIGITAL -->
+        <div class="saldo-split-grid">
+          <div class="saldo-split-col">
+            <div class="saldo-split-hdr">
+              <span class="src-icon cash-icon">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" width="14" height="14">
+                  <path d="M21 12V7H5a2 2 0 0 1 0-4h14v4"/>
+                  <path d="M3 5v14a2 2 0 0 0 2 2h16v-5"/>
+                  <path d="M18 12a2 2 0 0 0 0 4h4v-4Z"/>
+                </svg>
+              </span>
+              <span class="saldo-split-title" data-i18n="cash_label">CASH</span>
+            </div>
+            <div class="saldo-split-val" id="cash-remaining">Rp 0</div>
+            <div class="saldo-split-sub" id="cash-initial">dari Rp 0</div>
+          </div>
+
+          <div class="saldo-split-col">
+            <div class="saldo-split-hdr">
+              <span class="src-icon digital-icon">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" width="14" height="14">
+                  <rect x="2" y="5" width="20" height="14" rx="2"/>
+                  <line x1="2" y1="10" x2="22" y2="10"/>
+                </svg>
+              </span>
+              <span class="saldo-split-title" data-i18n="digital_label">DIGITAL</span>
+            </div>
+            <div class="saldo-split-val" id="digital-remaining">Rp 0</div>
+            <div class="saldo-split-sub" id="digital-initial">dari Rp 0</div>
+          </div>
+        </div>
       </div>
 
       <!-- Jatah Hero Card (Orivo Style) -->
       <div class="jatah-card">
         <div class="jatah-card-top">
-          <span class="orivo-pill green" id="jatah-main-label">Jatah Hari Ini</span>
+          <span class="orivo-pill green" id="jatah-main-label" data-i18n="jatah_hari_ini">Jatah Hari Ini</span>
           <div class="timeframe-control" id="timeframe-toggle">
-            <button class="timeframe-btn active" data-timeframe="hari" id="btn-tf-hari">Hari</button>
-            <button class="timeframe-btn" data-timeframe="minggu" id="btn-tf-minggu">Minggu</button>
-            <button class="timeframe-btn" data-timeframe="bulan" id="btn-tf-bulan">Bulan</button>
+            <button class="timeframe-btn active" data-timeframe="hari" id="btn-tf-hari" data-i18n="tf_hari">Hari</button>
+            <button class="timeframe-btn" data-timeframe="minggu" id="btn-tf-minggu" data-i18n="tf_minggu">Minggu</button>
+            <button class="timeframe-btn" data-timeframe="bulan" id="btn-tf-bulan" data-i18n="tf_bulan">Bulan</button>
           </div>
         </div>
         <div class="jatah-amount neutral" id="jatah-amount">Rp 0</div>
@@ -161,18 +203,18 @@
         <div class="jatah-meta" id="jatah-meta">— hari menuju tanggal gajian</div>
       </div>
 
-      <!-- Saldo strip (Bento 3-col) -->
+      <!-- Saldo strip -->
       <div class="saldo-strip">
         <div class="saldo-item">
-          <div class="saldo-label">Masuk</div>
+          <div class="saldo-label" data-i18n="masuk">Masuk</div>
           <div class="saldo-value income" id="total-income">Rp 0</div>
         </div>
         <div class="saldo-item">
-          <div class="saldo-label">Keluar</div>
+          <div class="saldo-label" data-i18n="keluar">Keluar</div>
           <div class="saldo-value expense" id="total-expense">Rp 0</div>
         </div>
         <div class="saldo-item">
-          <div class="saldo-label">Sisa</div>
+          <div class="saldo-label" data-i18n="sisa">Sisa</div>
           <div class="saldo-value" id="total-sisa">Rp 0</div>
         </div>
       </div>
@@ -180,27 +222,25 @@
       <!-- Jatah per Kategori -->
       <div class="section-hdr">
         <div class="section-title" id="cat-budget-title">Jatah Tiap Kategori (Hari)</div>
-        <button class="section-link" id="btn-open-budget-modal">Atur Jatah</button>
+        <button class="section-link" id="btn-open-budget-modal" data-i18n="atur_jatah">Atur Jatah</button>
       </div>
       <div class="cat-budget-list" id="cat-budget-list">
-        <div class="loading">Memuat...</div>
+        <div class="loading" data-i18n="loading">Memuat...</div>
       </div>
     </div><!-- /screen-beranda -->
 
     <!-- ============================================
-         RINGKASAN (Daftar Tunggu + Riwayat)
+         STATISTIK (Daftar Tunggu + Ringkasan + Kalender Aktivitas)
     ============================================ -->
     <div id="screen-ringkasan" class="screen hidden">
       <div class="header">
         <div>
-          <div class="header-title">Ringkasan &amp; Riwayat</div>
+          <div class="header-title" data-i18n="statistik_title">Statistik</div>
         </div>
         <div style="display:flex;align-items:center;gap:6px;">
           <button class="btn btn-sm" id="btn-quick-inbox" title="Daftar Tunggu">
-            Daftar Tunggu <span class="quick-badge hidden" id="quick-inbox-badge">0</span>
+            <span data-i18n="daftar_tunggu">Daftar Tunggu</span> <span class="quick-badge hidden" id="quick-inbox-badge">0</span>
           </button>
-          <select class="form-input orivo-select-pill" id="summary-month">
-          </select>
         </div>
       </div>
 
@@ -209,44 +249,94 @@
         <div class="pending-banner-left">
           <span class="pending-badge" id="pending-count-badge">0</span>
           <div>
-            <div class="pending-title">Daftar Tunggu Struk &amp; TF</div>
-            <div class="pending-sub">Ada bukti pembayaran menunggu review</div>
+            <div class="pending-title" data-i18n="daftar_tunggu_title">Daftar Tunggu Struk &amp; TF</div>
+            <div class="pending-sub" data-i18n="ada_bukti_menunggu">Ada bukti pembayaran menunggu review</div>
           </div>
         </div>
-        <button class="btn btn-sm" id="btn-open-pending-list">Periksa →</button>
+        <button class="btn btn-sm" id="btn-open-pending-list" data-i18n="periksa_btn">Periksa →</button>
       </div>
 
+      <!-- Month Switcher (< DES 2026 >) -->
+      <div class="month-switcher">
+        <button type="button" class="month-nav-btn" id="btn-stat-prev-month" aria-label="Bulan sebelumnya">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" width="16" height="16">
+            <polyline points="15 18 9 12 15 6"/>
+          </svg>
+        </button>
+        <div class="month-nav-label" id="stat-month-label">DES 2026</div>
+        <button type="button" class="month-nav-btn" id="btn-stat-next-month" aria-label="Bulan berikutnya">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" width="16" height="16">
+            <polyline points="9 18 15 12 9 6"/>
+          </svg>
+        </button>
+      </div>
+
+      <!-- Stat Hero Card + Stacked Multi-Color Progress Bar -->
+      <div class="stat-hero-card">
+        <div class="stat-hero-label" data-i18n="pengeluaran">Pengeluaran</div>
+        <div class="stat-hero-amount text-expense" id="sum-expense">Rp 0</div>
+        <div class="stat-hero-meta" id="stat-summary-meta">0 transaksi • 0 kategori</div>
+
+        <!-- Stacked Multi-Color Progress Bar -->
+        <div class="stacked-bar" id="stat-stacked-bar"></div>
+      </div>
+
+      <!-- Compact 3-col Net Summary -->
       <div class="bento-grid" id="summary-stats">
         <div class="bento-card bento-span-2">
           <div class="bento-top">
-            <span class="orivo-pill indigo">Selisih Bersih</span>
+            <span class="orivo-pill indigo" data-i18n="selisih_bersih">Selisih Bersih</span>
             <span class="bento-sub" id="sum-count">0 transaksi</span>
           </div>
           <div class="bento-hero-val" id="sum-net">Rp 0</div>
-          <div class="bento-sub mt-1">Rata-rata harian: <strong id="sum-avg">Rp 0</strong></div>
+          <div class="bento-sub mt-1" id="sum-avg-wrap">Rata-rata harian: <strong id="sum-avg">Rp 0</strong></div>
         </div>
 
         <div class="bento-card">
-          <div class="orivo-pill green mb-2">Pemasukan</div>
+          <div class="orivo-pill green mb-2" data-i18n="pemasukan">Pemasukan</div>
           <div class="bento-val text-income" id="sum-income">Rp 0</div>
         </div>
 
         <div class="bento-card">
-          <div class="orivo-pill red mb-2">Pengeluaran</div>
-          <div class="bento-val text-expense" id="sum-expense">Rp 0</div>
+          <div class="orivo-pill red mb-2" data-i18n="pengeluaran">Pengeluaran</div>
+          <div class="bento-val text-expense" id="sum-expense-card">Rp 0</div>
         </div>
       </div>
 
+      <!-- Category Breakdown -->
       <div class="section-hdr" style="margin-top:4px;">
-        <div class="section-title">Pengeluaran per Kategori</div>
+        <div class="section-title" data-i18n="proporsi_kategori">Proporsi Pengeluaran Kategori</div>
       </div>
       <div class="bento-breakdown-card" id="cat-breakdown"></div>
 
+      <!-- Kalender Aktivitas (Heatmap Bulanan) -->
       <div class="section-hdr" style="margin-top:8px;">
-        <div class="section-title">Riwayat Aktivitas</div>
+        <div class="section-title" data-i18n="kalender_aktivitas">Kalender Aktivitas</div>
+        <div class="cal-legend">
+          <span data-i18n="cal_less">Tipis</span>
+          <span class="cal-legend-box heat-0"></span>
+          <span class="cal-legend-box heat-1"></span>
+          <span class="cal-legend-box heat-2"></span>
+          <span class="cal-legend-box heat-3"></span>
+          <span class="cal-legend-box heat-4"></span>
+          <span data-i18n="cal_more">Padat</span>
+        </div>
+      </div>
+      <div class="cal-card" id="activity-calendar-card">
+        <div class="cal-weekdays" id="cal-weekdays"></div>
+        <div class="cal-grid" id="activity-calendar-grid"></div>
+      </div>
+
+      <!-- Selected Date Detail Panel -->
+      <div class="cal-day-header" id="cal-day-detail-header">
+        <div>
+          <div class="cal-day-title" id="cal-selected-date-title">Rincian Aktivitas</div>
+          <div class="cal-day-sub" id="cal-selected-date-meta">0 transaksi</div>
+        </div>
+        <div class="cal-day-total text-expense" id="cal-selected-date-total">Rp 0</div>
       </div>
       <div class="txn-list timeline-list" id="riwayat-list" style="padding-top:4px;">
-        <div class="loading">Memuat...</div>
+        <div class="loading" data-i18n="loading">Memuat...</div>
       </div>
     </div><!-- /screen-ringkasan -->
 
@@ -255,27 +345,34 @@
     ============================================ -->
     <div id="screen-pengaturan" class="screen hidden">
       <div class="header">
-        <div class="header-title">Pengaturan</div>
+        <div class="header-title" data-i18n="pengaturan_title">Pengaturan</div>
       </div>
 
       <div class="settings-block">
 
-        <div class="settings-sep">Profil</div>
+        <div class="settings-sep" data-i18n="profil">Profil</div>
         <div class="form-group">
-          <label class="form-label" for="set-nama">Nama</label>
+          <label class="form-label" for="set-nama" data-i18n="nama">Nama</label>
           <input type="text" id="set-nama" class="form-input" placeholder="Namamu" autocomplete="name">
         </div>
         <div class="form-group">
-          <label class="form-label" for="set-gaji">Tanggal Gajian</label>
+          <label class="form-label" for="set-gaji" data-i18n="tanggal_gaji">Tanggal Gajian</label>
           <input type="number" id="set-gaji" class="form-input" min="1" max="31" inputmode="numeric">
-          <div class="text-sm text-muted mt-1">Tiap tanggal berapa kamu gajian?</div>
+          <div class="text-sm text-muted mt-1" data-i18n="gaji_hint">Tiap tanggal berapa kamu gajian?</div>
         </div>
-        <button class="btn btn-primary btn-block" id="btn-save-settings">Simpan Profil</button>
+        <button class="btn btn-primary btn-block" id="btn-save-settings" data-i18n="simpan_profil">Simpan Profil</button>
 
-        <div class="settings-sep">Tampilan</div>
+        <div class="settings-sep" data-i18n="tampilan">Tampilan</div>
         <div class="settings-row">
-          <span class="settings-row-label">Mode Malam</span>
+          <span class="settings-row-label" data-i18n="mode_malam">Mode Malam</span>
           <button class="btn btn-sm" id="btn-setting-theme-toggle">Nonaktif</button>
+        </div>
+        <div class="settings-row">
+          <span class="settings-row-label" data-i18n="bahasa_label">Bahasa / Language</span>
+          <div class="lang-quick-pill" id="setting-lang-toggle">
+            <button type="button" class="lang-quick-btn active" data-lang="id">Indonesia</button>
+            <button type="button" class="lang-quick-btn" data-lang="en">English</button>
+          </div>
         </div>
 
         <div class="logo-setting-box">
@@ -356,7 +453,7 @@
           <path d="M3 9l9-7 9 7v11a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/>
           <polyline points="9 22 9 12 15 12 15 22"/>
         </svg>
-        Beranda
+        <span data-i18n="nav_beranda">Beranda</span>
       </button>
       <button class="nav-add" id="btn-tambah" aria-label="Catat transaksi">
         <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5">
@@ -370,14 +467,14 @@
           <line x1="12" y1="20" x2="12" y2="4"/>
           <line x1="6"  y1="20" x2="6"  y2="14"/>
         </svg>
-        Ringkasan
+        <span data-i18n="nav_statistik">Statistik</span>
       </button>
       <button class="nav-item" data-screen="pengaturan">
         <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
           <circle cx="12" cy="12" r="3"/>
           <path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 0 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 0 1-2.83-2.83l.06-.06A1.65 1.65 0 0 0 4.68 15a1.65 1.65 0 0 0-1.51-1H3a2 2 0 0 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 0 1 2.83-2.83l.06.06A1.65 1.65 0 0 0 9 4.68a1.65 1.65 0 0 0 1-1.51V3a2 2 0 0 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 0 1 2.83 2.83l-.06.06A1.65 1.65 0 0 0 19.4 9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 0 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"/>
         </svg>
-        Atur
+        <span data-i18n="nav_atur">Atur</span>
       </button>
     </nav>
 
@@ -398,22 +495,41 @@
 
         <!-- Opsi Catat: Input Manual vs Foto Struk / TF -->
         <div class="form-group" id="txn-scan-option-wrap">
-          <button type="button" class="btn btn-block" id="btn-txn-scan-photo" style="background:var(--accent-soft);border-color:var(--accent);color:var(--accent);font-weight:700;">
+          <button type="button" class="btn btn-block" id="btn-txn-scan-photo" style="background:var(--accent-soft);border-color:var(--accent);color:var(--accent);font-weight:700;" data-i18n="foto_struk_btn">
             Foto Struk / Bukti Transfer (Masuk Daftar Tunggu)
           </button>
         </div>
 
-        <!-- Type -->
+        <!-- Type (3-way: Pengeluaran / Pemasukan / Pindah Saldo) -->
         <div class="form-group">
           <div class="type-toggle">
-            <button class="type-btn active" data-type="pengeluaran" id="btn-type-out">Pengeluaran</button>
-            <button class="type-btn"        data-type="pemasukan"   id="btn-type-in">Pemasukan</button>
+            <button class="type-btn active" data-type="pengeluaran" id="btn-type-out" data-i18n="pengeluaran">Pengeluaran</button>
+            <button class="type-btn"        data-type="pemasukan"   id="btn-type-in"  data-i18n="pemasukan">Pemasukan</button>
+            <button class="type-btn"        data-type="transfer"    id="btn-type-transfer" data-i18n="pindah_saldo">Pindah Saldo</button>
+          </div>
+        </div>
+
+        <!-- Sumber Dana (Cash vs Digital) for Expense / Income -->
+        <div class="form-group" id="txn-source-group">
+          <label class="form-label" data-i18n="sumber_dana">Sumber Dana</label>
+          <div class="type-toggle">
+            <button type="button" class="type-btn active" data-source="digital" id="btn-src-digital" data-i18n="source_digital">Digital</button>
+            <button type="button" class="type-btn"        data-source="cash"    id="btn-src-cash"    data-i18n="source_cash">Cash</button>
+          </div>
+        </div>
+
+        <!-- Arah Pindah Saldo (Transfer) -->
+        <div class="form-group hidden" id="txn-transfer-group">
+          <label class="form-label" data-i18n="arah_transfer">Arah Pindah Saldo</label>
+          <div class="type-toggle">
+            <button type="button" class="type-btn active" data-dir="digital->cash" id="btn-tf-d2c" data-i18n="tf_digital_to_cash">Tarik Tunai (Digital → Cash)</button>
+            <button type="button" class="type-btn"        data-dir="cash->digital" id="btn-tf-c2d" data-i18n="tf_cash_to_digital">Setor Tunai (Cash → Digital)</button>
           </div>
         </div>
 
         <!-- Amount -->
         <div class="form-group">
-          <label class="form-label">Nominal</label>
+          <label class="form-label" data-i18n="nominal">Nominal</label>
           <div class="amount-wrap">
             <div class="amount-prefix">Rp</div>
             <input type="number" class="form-input amount-input" id="txn-amount"
@@ -422,25 +538,25 @@
         </div>
 
         <!-- Category -->
-        <div class="form-group">
-          <label class="form-label">Kategori</label>
+        <div class="form-group" id="txn-cat-group">
+          <label class="form-label" data-i18n="kategori">Kategori</label>
           <div class="cat-grid" id="cat-grid"></div>
         </div>
 
         <!-- Note -->
         <div class="form-group">
-          <label class="form-label" for="txn-note">Catatan <span style="font-weight:400;text-transform:none;">(opsional)</span></label>
-          <input type="text" class="form-input" id="txn-note" placeholder="Tambahkan catatan…">
+          <label class="form-label" for="txn-note"><span data-i18n="catatan">Catatan</span> <span style="font-weight:400;text-transform:none;" data-i18n="optional">(opsional)</span></label>
+          <input type="text" class="form-input" id="txn-note" placeholder="Tambahkan catatan…" data-i18n-placeholder="catatan_placeholder">
         </div>
 
         <!-- Date -->
         <div class="form-group">
-          <label class="form-label" for="txn-date">Tanggal</label>
+          <label class="form-label" for="txn-date" data-i18n="tanggal">Tanggal</label>
           <input type="date" class="form-input" id="txn-date">
         </div>
 
-        <button class="btn btn-primary btn-block" id="btn-save-txn">Simpan</button>
-        <button class="btn btn-block mt-2 btn-danger hidden" id="btn-delete-txn">Hapus Transaksi</button>
+        <button class="btn btn-primary btn-block" id="btn-save-txn" data-i18n="save">Simpan</button>
+        <button class="btn btn-block mt-2 btn-danger hidden" id="btn-delete-txn" data-i18n="hapus_transaksi">Hapus Transaksi</button>
 
       </div>
     </div>
@@ -625,6 +741,7 @@
 <script src="https://cdn.jsdelivr.net/npm/qrcode@1.5.3/build/qrcode.min.js"></script>
 
 <!-- App Scripts (order matters) -->
+<script src="assets/js/translations.js"></script>
 <script src="assets/js/storage.js"></script>
 <script src="assets/js/api.js"></script>
 <script src="assets/js/ocr.js"></script>

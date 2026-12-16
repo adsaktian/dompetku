@@ -3,16 +3,18 @@
 // Provides offline support via cache-first strategy
 // ============================================================
 
-const CACHE_NAME = 'dompetku-v1.0';
+const CACHE_NAME = 'dompetku-v2.0';
 const ASSETS_TO_CACHE = [
-  '/',
-  '/index.html',
-  '/manifest.json',
-  '/assets/css/style.css',
-  '/assets/js/storage.js',
-  '/assets/js/api.js',
-  '/assets/js/ui.js',
-  '/assets/js/app.js',
+  './',
+  './index.html',
+  './manifest.json',
+  './assets/css/style.css',
+  './assets/js/translations.js',
+  './assets/js/storage.js',
+  './assets/js/api.js',
+  './assets/js/ocr.js',
+  './assets/js/ui.js',
+  './assets/js/app.js',
 ];
 
 // Install: pre-cache all assets
@@ -63,10 +65,10 @@ self.addEventListener('fetch', (event) => {
 
   if (event.request.method !== 'GET') return;
 
-  const url = event.request.url;
+  const urlStr = event.request.url;
 
   // Network-first for Google Apps Script API calls
-  if (url.includes('script.google.com') || url.includes('googleapis.com')) {
+  if (urlStr.includes('script.google.com') || urlStr.includes('googleapis.com')) {
     event.respondWith(
       fetch(event.request)
         .catch(() => new Response(
